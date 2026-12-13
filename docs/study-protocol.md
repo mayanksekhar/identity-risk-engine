@@ -187,3 +187,20 @@ as downloaded scripts, container images in run steps, or reach inside reusable
 workflows. It is drawn by reservoir sampling with the same seed, and stratum
 sizes are stored for weighting. Rates are reported per stratum with Wilson 95%
 intervals. The undetected reach estimate is the no_detected_change rate.
+
+### 12.14 Confirmatory validation sample provenance (14 December 2026)
+The confirmatory sample was drawn from the second full run (derived tables from
+the extractor rerun that adds the same owner gain column), which reproduced the
+first run's events table exactly (85,657 events, 43,977 all external non bot
+drift events, 3,624 visible growth events). Sampler seed 20261129, 400 items:
+200 flagged drift, 30 each from visible growth, gain with tier down, official
+only gain, loss only and tier only, and 50 from no detected change (population
+673,356 commits). Strata partition all 84,514 non bot events. Gain with tier
+down holds 799 events because events with official only gains are assigned to
+official only gain first. Two items had a count mismatch against the events
+table, both on timestamp tie histories (7 tie ambiguous items in total). They
+stay in the sample and are reported. SHA 256 of the sample files:
+key.csv 04915c5ded42a7b0b28c87cad1112f6f4d92830793dedbc8251d75f5567e586d
+rater_sheet_A.csv a5e6f91c2e5f1d12eaeb9d16cbfe3d43e308e46dfffa776fa5bf087b43ccf43d
+rater_sheet_B.csv 9412cd165eaf8b5c56b209410e20114a7da8ff48cc5a6186a5653d6f82f8893a
+Raters work from codebook v1.1 with no per item guidance.
