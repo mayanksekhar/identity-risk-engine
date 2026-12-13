@@ -25,7 +25,7 @@ import tarfile
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from extract_features import parse_workflow, is_bot, OFFICIAL  # noqa: E402
+from extract_features import parse_workflow, is_bot, OFFICIAL, W0, W1  # noqa: E402
 
 UNFLAGGED = ["visible_growth", "gain_tier_down", "official_only_gain",
              "loss_only", "tier_only"]
@@ -57,7 +57,8 @@ def main():
     ap.add_argument("derived")
     ap.add_argument("--out", required=True)
     ap.add_argument("--flagged", type=int, default=200)
-    ap.add_argument("--per-stratum", type=int, default=40)
+    ap.add_argument("--per-stratum", type=int, default=30)
+    ap.add_argument("--no-change", type=int, default=50)
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--csv", default=os.path.join(home, "workflows.csv.gz"))
     ap.add_argument("--tar", default=os.path.join(home, "workflows.tar.gz"))
@@ -66,7 +67,9 @@ def main():
     csv.field_size_limit(10 ** 9)
 
     frame = {}
+    ev_keys = set()
     for e in csv.DictReader(open(os.path.join(a.derived, "events.csv"))):
+        ev_keys.add((e["uid"], e["epoch"]))
         if e["is_bot"] == "1":
             continue
         frame.setdefault(kind(e), []).append(e)
@@ -80,6 +83,42 @@ def main():
         chosen = rng.sample(pool, min(n, len(pool)))
         for e in chosen:
             picks.append((stratum, len(pool), e))
+    if a.no_change:
+        exposed = {h["uid"]: h["repository"] for h in
+                   csv.DictReader(open(os.path.join(a.derived, "histories.csv")))}
+        rng = random.Random("%d:no_detected_change" % a.seed)
+        want = a.no_change * 2
+        pool, seen_n = [], 0
+        with gzip.open(a.csv, "rt", encoding="utf-8", errors="replace", newline="") as fh:
+            for r in csv.DictReader(fh):
+                u = r["uid"]
+                if u not in exposed:
+                    continue
+                ct = (r["git_change_type"] or "").strip()
+                if ct not in ("M", "R") or not (r["file_hash"] or "").strip():
+                    continue
+                try:
+                    ep = int((r["committed_date"] or "0").strip())
+                except ValueError:
+                    continue
+                if ep < W0 or ep > W1 or (u, str(ep)) in ev_keys:
+                    continue
+                if is_bot(r["author_name"], r["author_email"]):
+                    continue
+                seen_n += 1
+                item = {"uid": u, "repository": exposed[u], "epoch": str(ep),
+                        "change_type": ct, "gain": "0", "loss": "0",
+                        "gain_official": "0"}
+                if len(pool) < want:
+                    pool.append(item)
+                else:
+                    j = rng.randrange(seen_n)
+                    if j < want:
+                        pool[j] = item
+        rng.shuffle(pool)
+        for item in pool:
+            picks.append(("no_detected_change", seen_n, item))
+        print("no detected change population:", seen_n, "candidates drawn:", len(pool))
     print("sampled items:", len(picks))
 
     wanted = {e["uid"] for _, _, e in picks}
@@ -173,6 +212,14 @@ def main():
                                   .strftime("%Y-%m-%d %H:%M"),
             "added": "; ".join(gained), "removed": "; ".join(lost),
             "diff": "\n".join(diff), "same_owner": same, "check": check, "tie": tie})
+    kept, nc = [], 0
+    for it in items:
+        if it["stratum"] == "no_detected_change":
+            if nc >= a.no_change:
+                continue
+            nc += 1
+        kept.append(it)
+    items = kept
     print("items built:", len(items), "unlocated:", unlocated,
           "count mismatches vs events.csv:", mism)
 

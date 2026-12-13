@@ -175,3 +175,15 @@ reports a refined variant that removes them. This variant is post hoc and is
 reported beside the primary result, never in its place. The validation
 codebook is now version 1.1, and its calibration labels are excluded from all
 estimates.
+
+### 12.13 Validation sample allocation (14 December 2026, before sampling)
+This supersedes the unflagged allocation in 12.11. The flagged sample stays at
+200 primary drift events. The unflagged sample is 200 events: 30 each from the
+five detected strata (visible growth, gain with tier down, official only gain,
+loss only, tier only) and 50 from a sixth stratum, no_detected_change, which
+holds in window non bot content changes where the extractor found no change in
+reach or tier. The sixth stratum estimates reach the detector cannot see, such
+as downloaded scripts, container images in run steps, or reach inside reusable
+workflows. It is drawn by reservoir sampling with the same seed, and stratum
+sizes are stored for weighting. Rates are reported per stratum with Wilson 95%
+intervals. The undetected reach estimate is the no_detected_change rate.
