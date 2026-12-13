@@ -267,7 +267,7 @@ def main():
     ew.writerow(["uid", "repository", "epoch", "is_bot", "change_type",
                  "gain", "loss", "gain_official", "gain_sha", "gain_full",
                  "gain_major", "gain_branch", "tier_old", "tier_new",
-                 "tier_dir", "reach_size_new"])
+                 "tier_dir", "reach_size_new", "gain_same_owner"])
     n_ev = n_drift = n_visible = n_bot_ev = 0
     tot_days = 0.0
     for u, (start, end, deleted, baseline, inwin) in plans.items():
@@ -301,13 +301,17 @@ def main():
             if gained or lost or tier_dir != "none":
                 g = {"sha": 0, "full": 0, "major": 0, "branch": 0}
                 off = 0
+                own = repo_of[u].split("/")[0].lower()
+                same = 0
                 for k in gained:
                     g[cr[k]] += 1
                     if k.split("/")[0] in OFFICIAL:
                         off += 1
+                    elif k.split("/")[0] == own:
+                        same += 1
                 ew.writerow([u, repo_of[u], ep, int(bot), ct, len(gained),
                              len(lost), off, g["sha"], g["full"], g["major"],
-                             g["branch"], pt, ct_, tier_dir, len(cr)])
+                             g["branch"], pt, ct_, tier_dir, len(cr), same])
                 n_ev += 1
                 if bot:
                     n_bot_ev += 1

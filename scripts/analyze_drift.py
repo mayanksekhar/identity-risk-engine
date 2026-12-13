@@ -10,6 +10,7 @@ Prints aggregates only and writes results.csv next to the inputs.
 Variants:
   primary        third party reach (official owners actions and github removed)
   all_external   every external owner counts as reach
+  refined_post_hoc  primary minus gains from the repository's own owner (post hoc)
   no_ties        primary, dropping histories with same second commit ties
                  (needs --csv, the original workflows.csv.gz)
 
@@ -62,6 +63,8 @@ def build(hist, ev, scope, drop):
         gain = int(e["gain"])
         if scope == "third_party":
             gain -= int(e["gain_official"])
+        elif scope == "refined":
+            gain -= int(e["gain_official"]) + int(e.get("gain_same_owner") or 0)
         if gain <= 0:
             continue
         if e["tier_dir"] == "none":
@@ -118,6 +121,8 @@ def main():
     ev = list(csv.DictReader(open(os.path.join(a.dir, "events.csv"))))
     variants = [("primary", "third_party", set()),
                 ("all_external", "all", set())]
+    if ev and "gain_same_owner" in ev[0]:
+        variants.append(("refined_post_hoc", "refined", set()))
     if a.csv:
         tied = tied_uids(a.csv, {h["uid"] for h in hist})
         print("histories with timestamp ties among exposed:", len(tied))

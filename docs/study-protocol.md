@@ -165,3 +165,13 @@ A calibration set of about 40 items drawn from the held out pilot events
 only to refine the codebook. Precision is the share of flagged items labeled
 true_reach_gain, with a Wilson 95% interval. The miss rate is the stratum weighted
 share of unflagged items labeled true_reach_gain, with per stratum Wilson intervals.
+
+### 12.12 Amendments after calibration (14 December 2026)
+The frozen primary analysis in 12.5 to 12.10 is unchanged. A calibration of 37
+items drawn from the held out pilot found that all three flagged false
+positives had a gained action owned by the repository's own owner. The extractor
+now also records the count of such gains (gain_same_owner), and the analysis
+reports a refined variant that removes them. This variant is post hoc and is
+reported beside the primary result, never in its place. The validation
+codebook is now version 1.1, and its calibration labels are excluded from all
+estimates.
