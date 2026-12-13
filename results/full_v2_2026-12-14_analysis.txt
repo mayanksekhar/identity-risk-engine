@@ -1,0 +1,33 @@
+histories with timestamp ties among exposed: 14662
+
+variant: primary
+  repositories: 52712  histories: 240242  exposure history years: 201294.4
+  drift events: 32343  visible growth events: 2752
+  drift_rate_per_90d     0.0396   95% CI 0.0379 to 0.0419
+  prevalence             0.1014   95% CI 0.0989 to 0.1040
+  visible_rate_per_90d   0.0034   95% CI 0.0032 to 0.0036
+  drift_to_visible       11.7525   95% CI 10.9130 to 12.6865
+
+variant: all_external
+  repositories: 52712  histories: 240242  exposure history years: 201294.4
+  drift events: 43977  visible growth events: 3624
+  drift_rate_per_90d     0.0538   95% CI 0.0520 to 0.0562
+  prevalence             0.1312   95% CI 0.1284 to 0.1341
+  visible_rate_per_90d   0.0044   95% CI 0.0042 to 0.0047
+  drift_to_visible       12.1349   95% CI 11.4258 to 12.9062
+
+variant: refined_post_hoc
+  repositories: 52712  histories: 240242  exposure history years: 201294.4
+  drift events: 29051  visible growth events: 2390
+  drift_rate_per_90d     0.0356   95% CI 0.0339 to 0.0378
+  prevalence             0.0922   95% CI 0.0897 to 0.0948
+  visible_rate_per_90d   0.0029   95% CI 0.0027 to 0.0031
+  drift_to_visible       12.1552   95% CI 11.2348 to 13.1912
+
+variant: no_ties
+  repositories: 51157  histories: 225580  exposure history years: 187668.6
+  drift events: 27721  visible growth events: 2493
+  drift_rate_per_90d     0.0364   95% CI 0.0353 to 0.0375
+  prevalence             0.0963   95% CI 0.0937 to 0.0991
+  visible_rate_per_90d   0.0033   95% CI 0.0031 to 0.0035
+  drift_to_visible       11.1195   95% CI 10.3886 to 11.8975
